@@ -15,6 +15,7 @@ export function CardFace({ card, compact = false }: CardFaceProps) {
     return (
       <span className={`card-face card-face--joker${redClass}${compactClass}`} aria-hidden="true">
         <span className="card-joker-star">★</span>
+        <span className="card-joker-emoji">🃏</span>
         <span className="card-joker-label">{card.joker === 'big' ? '大王' : '小王'}</span>
         <span className="card-joker-star card-joker-star--bottom">★</span>
       </span>

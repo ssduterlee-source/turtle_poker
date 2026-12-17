@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { FOR_LOVE, WIN_SUBTITLE, WIN_TITLE } from '../game/copy';
+import { playWinCelebrationSound } from '../game/feedback';
 import { formatDuration, modeLabel } from '../game/format';
 import type { Mode } from '../game/types';
 
@@ -75,6 +76,10 @@ export function WinCelebration({
   onHome,
 }: WinCelebrationProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    playWinCelebrationSound();
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;

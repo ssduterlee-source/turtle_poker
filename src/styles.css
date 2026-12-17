@@ -720,7 +720,7 @@ a {
 }
 
 .card-corner b {
-  font-size: 20px;
+  font-size: 26px;
   font-weight: 700;
   letter-spacing: -0.05em;
 }
@@ -760,6 +760,11 @@ a {
   transform: rotate(180deg);
 }
 
+.card-joker-emoji {
+  font-size: 42px;
+  line-height: 1;
+}
+
 .card-joker-label {
   font-size: 22px;
   font-weight: 700;
@@ -777,7 +782,7 @@ a {
 }
 
 .card-face--compact .card-corner b {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .card-face--compact .card-corner i {
@@ -790,6 +795,10 @@ a {
 
 .card-face--compact .card-joker-label {
   font-size: 10px;
+}
+
+.card-face--compact .card-joker-emoji {
+  font-size: 18px;
 }
 
 .card-face--compact .card-joker-star {

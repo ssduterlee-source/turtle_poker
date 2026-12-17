@@ -9,6 +9,7 @@ import { Toast } from './components/Toast';
 import { WinCelebration } from './components/WinCelebration';
 import { WelcomeScreen } from './screens/WelcomeScreen';
 import { findPlayablePair, evaluateStatus } from './game/rules';
+import { playCardFeedback } from './game/feedback';
 import {
   clickCard,
   elapsedNow,
@@ -211,6 +212,8 @@ export default function App() {
 
       const result = clickCard(current, cardId, Date.now());
       if (result.session === current) return;
+
+      playCardFeedback();
 
       if (result.toast) showToast(result.toast);
 
