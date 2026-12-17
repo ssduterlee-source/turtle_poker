@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { playFailureSound } from '../game/feedback';
 import { DialogShell } from './DialogShell';
 
 interface StuckDialogProps {
@@ -17,6 +19,10 @@ export function StuckDialog({
   onNewGame,
   onClose,
 }: StuckDialogProps) {
+  useEffect(() => {
+    playFailureSound();
+  }, []);
+
   return (
     <DialogShell onClose={onClose} labelledBy="stuck-dialog-title" className="stuck-dialog">
       <div className="dialog-head">
