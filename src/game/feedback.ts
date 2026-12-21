@@ -20,6 +20,37 @@ function withResumedAudio(play: (context: AudioContext) => void) {
   }
 }
 
+function playNoise(
+  context: AudioContext,
+  start: number,
+  duration: number,
+  volume: number,
+  centerFrequency: number,
+) {
+  const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let index = 0; index < samples.length; index += 1) {
+    samples[index] = Math.random() * 2 - 1;
+  }
+
+  const source = context.createBufferSource();
+  const filter = context.createBiquadFilter();
+  const gain = context.createGain();
+  source.buffer = buffer;
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(centerFrequency, start);
+  filter.Q.setValueAtTime(0.65, start);
+  gain.gain.setValueAtTime(0.001, start);
+  gain.gain.linearRampToValueAtTime(volume, start + 0.05);
+  gain.gain.setValueAtTime(volume, start + duration * 0.55);
+  gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(context.destination);
+  source.start(start);
+  source.stop(start + duration);
+}
+
 export function playCardFeedback() {
   if (typeof navigator.vibrate === 'function') navigator.vibrate(12);
 
@@ -37,6 +68,47 @@ export function playCardFeedback() {
     gain.connect(context.destination);
     oscillator.start(start);
     oscillator.stop(start + 0.08);
+  });
+}
+
+export function playPyramidStartSounds() {
+  withResumedAudio((context) => {
+    const start = context.currentTime + 0.02;
+    playNoise(context, start, 0.75, 0.12, 1850);
+
+    for (let index = 0; index < 28; index += 1) {
+      const noteStart = start + 0.82 + index * 0.045;
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(index % 3 === 0 ? 285 : 360, noteStart);
+      gain.gain.setValueAtTime(0.001, noteStart);
+      gain.gain.linearRampToValueAtTime(0.035, noteStart + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, noteStart + 0.055);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(noteStart);
+      oscillator.stop(noteStart + 0.06);
+    }
+  });
+}
+
+export function playPyramidFlipSound() {
+  withResumedAudio((context) => {
+    const start = context.currentTime;
+    playNoise(context, start, 0.1, 0.09, 2400);
+
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(760, start);
+    oscillator.frequency.exponentialRampToValueAtTime(420, start + 0.09);
+    gain.gain.setValueAtTime(0.045, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.1);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(start);
+    oscillator.stop(start + 0.11);
   });
 }
 

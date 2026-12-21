@@ -7,10 +7,11 @@ import { RulesDialog } from './components/RulesDialog';
 import { StuckDialog } from './components/StuckDialog';
 import { Toast } from './components/Toast';
 import { WinCelebration } from './components/WinCelebration';
+import { PyramidGameScreen } from './components/PyramidGameScreen';
 import { GameLibraryScreen } from './screens/GameLibraryScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
 import { findPlayablePair, evaluateStatus } from './game/rules';
-import { playCardFeedback } from './game/feedback';
+import { playCardFeedback, playPyramidStartSounds } from './game/feedback';
 import {
   clickCard,
   elapsedNow,
@@ -32,7 +33,7 @@ import {
 } from './game/storage';
 import type { Mode, Session, Status } from './game/types';
 
-type Screen = 'library' | 'welcome' | 'game';
+type Screen = 'library' | 'welcome' | 'game' | 'pyramid';
 
 interface ToastState {
   id: number;
@@ -64,6 +65,7 @@ export default function App() {
   const busyTimer = useRef<number | undefined>(undefined);
   const busyRef = useRef(false);
   const bootToastShown = useRef(false);
+  const pyramidStarted = useRef(false);
 
   const sessionRef = useRef(session);
   sessionRef.current = session;
@@ -209,6 +211,14 @@ export default function App() {
     setScreen('library');
   }, []);
 
+  const handleSelectPyramid = useCallback(() => {
+    if (!pyramidStarted.current) {
+      playPyramidStartSounds();
+      pyramidStarted.current = true;
+    }
+    setScreen('pyramid');
+  }, []);
+
   const handleStartNew = useCallback(() => {
     setStuckOpen(false);
     setWinOpen(false);
@@ -348,8 +358,12 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      {screen === 'library' ? (
-        <GameLibraryScreen hasSavedGame={Boolean(session)} onSelectGame={handleSelectGame} />
+      {screen === 'pyramid' ? null : screen === 'library' ? (
+        <GameLibraryScreen
+          hasSavedGame={Boolean(session)}
+          onSelectGame={handleSelectGame}
+          onSelectPyramid={handleSelectPyramid}
+        />
       ) : screen === 'welcome' || !session ? (
         <WelcomeScreen
           session={session}
@@ -378,6 +392,8 @@ export default function App() {
           onExit={() => setExitOpen(true)}
         />
       )}
+
+      <PyramidGameScreen active={screen === 'pyramid'} onBack={handleBackToLibrary} />
 
       {toast ? <Toast id={toast.id} message={toast.message} /> : null}
 

@@ -250,6 +250,71 @@ a {
     linear-gradient(145deg, rgba(255, 255, 255, 0.045), rgba(1, 16, 11, 0.18));
 }
 
+.game-tile__art--pyramid {
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(123, 223, 242, 0.16), transparent 65%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.045), rgba(1, 16, 11, 0.18));
+}
+
+.game-tile__mini-card {
+  position: absolute;
+  display: grid;
+  place-items: start;
+  width: 43px;
+  height: 58px;
+  padding: 5px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 5px;
+  background: linear-gradient(150deg, #fff, #f3eddf);
+  box-shadow: 0 7px 16px rgba(0, 0, 0, 0.3);
+  color: #172019;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.game-tile__mini-card--one {
+  top: 24px;
+}
+
+.game-tile__mini-card--two {
+  top: 61px;
+  left: calc(50% - 46px);
+  color: var(--red);
+}
+
+.game-tile__mini-card--three {
+  top: 61px;
+  left: calc(50% + 3px);
+}
+
+.game-tile__mini-card--four {
+  top: 98px;
+  left: calc(50% - 70px);
+  color: var(--red);
+}
+
+.game-tile__mini-card--five {
+  top: 98px;
+  left: calc(50% - 22px);
+}
+
+.game-tile__mini-card--six {
+  top: 98px;
+  left: calc(50% + 26px);
+  color: var(--red);
+}
+
+.game-tile__pyramid-mark {
+  position: absolute;
+  top: 24px;
+  left: calc(50% + 50px);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 800;
+  text-shadow: 0 0 12px rgba(255, 209, 102, 0.65);
+}
+
 .game-tile__card {
   position: absolute;
   width: 76px;
@@ -372,6 +437,365 @@ a {
   color: rgba(216, 232, 221, 0.46);
   font-size: 12px;
   text-align: center;
+}
+
+.pyramid-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: calc(12px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));
+  overflow: auto;
+}
+
+.pyramid-screen[hidden] {
+  display: none;
+}
+
+.pyramid-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: min(900px, 100%);
+  min-height: 58px;
+}
+
+.pyramid-back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 8px 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--cream-dim);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pyramid-back:hover {
+  color: var(--gold);
+}
+
+.pyramid-title {
+  text-align: center;
+}
+
+.pyramid-title > span {
+  color: rgba(216, 232, 221, 0.6);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+.pyramid-title h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  letter-spacing: 0.1em;
+}
+
+.pyramid-progress {
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 62px;
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 209, 102, 0.24);
+  border-radius: 12px;
+  background: rgba(2, 21, 15, 0.28);
+}
+
+.pyramid-progress b {
+  color: var(--gold);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.pyramid-progress span {
+  margin-top: 3px;
+  color: var(--cream-dim);
+  font-size: 10px;
+}
+
+.pyramid-game-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(900px, 100%);
+  padding: 12px 0;
+}
+
+.pyramid-board {
+  --pyramid-card-width: clamp(35px, 10.3vw, 60px);
+  --pyramid-overlap: clamp(23px, 4.8vw, 29px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding-top: 2px;
+}
+
+.pyramid-board__row {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 1px;
+  width: max-content;
+  max-width: 100%;
+}
+
+.pyramid-board__row + .pyramid-board__row {
+  margin-top: calc(0px - var(--pyramid-overlap));
+}
+
+.pyramid-card {
+  position: relative;
+  flex: none;
+  width: var(--pyramid-card-width);
+  height: auto;
+  aspect-ratio: 5 / 7;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(35, 38, 31, 0.25);
+  border-radius: 5px;
+  background: linear-gradient(150deg, #fff, #f3eddf);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    opacity 0.2s ease;
+}
+
+.pyramid-card:disabled {
+  cursor: default;
+}
+
+.pyramid-card--covered {
+  filter: brightness(0.84);
+}
+
+.pyramid-card--exposed:hover:not(:disabled) {
+  transform: translateY(-3px);
+}
+
+.pyramid-card--selected {
+  z-index: 1;
+  transform: translateY(-5px);
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 4px 14px rgba(255, 209, 102, 0.5);
+}
+
+.pyramid-card--removed {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pyramid-card:focus-visible,
+.pyramid-stock-card:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.pyramid-card__face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  color: #172019;
+  font-family: var(--font-serif);
+}
+
+.pyramid-card__face--red {
+  color: #c1121f;
+}
+
+.pyramid-card__face b {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  font-size: clamp(12px, 3.5vw, 18px);
+  line-height: 1;
+}
+
+.pyramid-card__face i {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(18px, 5vw, 29px);
+  font-style: normal;
+}
+
+.pyramid-stock-area {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(16px, 6vw, 38px);
+  width: 100%;
+  margin-top: 22px;
+}
+
+.pyramid-stock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.pyramid-stock__label {
+  color: rgba(216, 232, 221, 0.66);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.pyramid-stock-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 14vw, 66px);
+  height: clamp(68px, 19.5vw, 92px);
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #efe6cf;
+  border-radius: 7px;
+}
+
+.pyramid-stock-card--back {
+  background: repeating-linear-gradient(45deg, #173f63 0 5px, #0d2c4a 5px 10px);
+  color: rgba(255, 238, 204, 0.75);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.pyramid-stock-card--back:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.pyramid-stock-card--face {
+  background: linear-gradient(150deg, #fff, #f3eddf);
+  cursor: pointer;
+}
+
+.pyramid-stock-card--empty {
+  border-style: dashed;
+  background: rgba(2, 21, 15, 0.16);
+  color: rgba(216, 232, 221, 0.35);
+}
+
+.pyramid-stock__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 112px;
+  padding-bottom: 4px;
+}
+
+.pyramid-action {
+  min-height: 32px;
+  padding: 6px 11px;
+  border: 1px solid rgba(255, 209, 102, 0.32);
+  border-radius: 999px;
+  background: rgba(255, 209, 102, 0.1);
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pyramid-action:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.pyramid-action--subtle {
+  border-color: rgba(247, 243, 232, 0.16);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--cream-dim);
+}
+
+.pyramid-pass-count {
+  color: rgba(216, 232, 221, 0.55);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.pyramid-hint {
+  max-width: 440px;
+  margin: 20px 0 0;
+  color: rgba(216, 232, 221, 0.68);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.pyramid-new-game {
+  margin-top: 12px;
+  padding: 7px 12px;
+  border: 0;
+  background: transparent;
+  color: rgba(216, 232, 221, 0.58);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pyramid-result {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(1, 15, 10, 0.76);
+  backdrop-filter: blur(7px);
+}
+
+.pyramid-result__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(390px, 100%);
+  padding: 28px 24px 22px;
+  border: 1px solid rgba(255, 209, 102, 0.3);
+  border-radius: 22px;
+  background: linear-gradient(155deg, #15513d, #08291f);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.pyramid-result__card > p {
+  margin: 0;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.pyramid-result__card h2 {
+  margin: 9px 0;
+  font-family: var(--font-serif);
+  font-size: 30px;
+}
+
+.pyramid-result__card > span {
+  margin-bottom: 22px;
+  color: var(--cream-dim);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.pyramid-result__card .text-btn {
+  margin-top: 10px;
 }
 
 .icon-close {

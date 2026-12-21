@@ -1,9 +1,14 @@
 interface GameLibraryScreenProps {
   hasSavedGame: boolean;
   onSelectGame: () => void;
+  onSelectPyramid: () => void;
 }
 
-export function GameLibraryScreen({ hasSavedGame, onSelectGame }: GameLibraryScreenProps) {
+export function GameLibraryScreen({
+  hasSavedGame,
+  onSelectGame,
+  onSelectPyramid,
+}: GameLibraryScreenProps) {
   return (
     <main className="game-library">
       <div className="game-library__glow" aria-hidden="true" />
@@ -36,6 +41,33 @@ export function GameLibraryScreen({ hasSavedGame, onSelectGame }: GameLibraryScr
               </span>
               <span className="game-tile__action">
                 {hasSavedGame ? '进入游戏 · 有一局待继续' : '进入游戏'}
+                <span aria-hidden="true">→</span>
+              </span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="game-tile game-tile--available"
+            onClick={onSelectPyramid}
+          >
+            <span className="game-tile__art game-tile__art--pyramid" aria-hidden="true">
+              <span className="game-tile__mini-card game-tile__mini-card--one">A</span>
+              <span className="game-tile__mini-card game-tile__mini-card--two">7</span>
+              <span className="game-tile__mini-card game-tile__mini-card--three">K</span>
+              <span className="game-tile__mini-card game-tile__mini-card--four">4</span>
+              <span className="game-tile__mini-card game-tile__mini-card--five">Q</span>
+              <span className="game-tile__mini-card game-tile__mini-card--six">2</span>
+              <span className="game-tile__pyramid-mark">13</span>
+            </span>
+            <span className="game-tile__details">
+              <span className="game-tile__category">经典 · 单人 · 凑点消除</span>
+              <span className="game-tile__title">七层塔</span>
+              <span className="game-tile__description">
+                配成 13 点移除纸牌，逐层拆解金字塔牌阵。
+              </span>
+              <span className="game-tile__action">
+                开始挑战
                 <span aria-hidden="true">→</span>
               </span>
             </span>
