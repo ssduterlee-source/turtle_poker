@@ -17,8 +17,15 @@ import {
   playPyramidMismatchSound,
   playPyramidPairSound,
   playPyramidStartSounds,
-  playWinCelebrationSound,
 } from '../game/feedback';
+import { PyramidHomeScreen } from './PyramidHomeScreen';
+import { WinCelebration } from './WinCelebration';
+import {
+  loadPyramidStats,
+  recordPyramidResult,
+  recordPyramidStart,
+  savePyramidStats,
+} from '../game/pyramidStats';
 
 interface PyramidGameScreenProps {
   active: boolean;
@@ -44,16 +51,24 @@ function CardFace({ card }: { card: PyramidCard }) {
 export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
   const [game, setGame] = useState(() => createPyramidGame());
   const [history, setHistory] = useState<PyramidGame[]>([]);
-  const previousStatus = useRef(game.status);
+  const [view, setView] = useState<'home' | 'game'>('home');
+  const [hasGame, setHasGame] = useState(false);
+  const [stats, setStats] = useState(() => loadPyramidStats().stats);
+  const resultRecorded = useRef(false);
   const wasteRowRef = useRef<HTMLDivElement>(null);
   const previousWasteLength = useRef(game.waste.length);
 
   useEffect(() => {
-    if (game.status !== previousStatus.current) {
-      if (game.status === 'won') playWinCelebrationSound();
-      previousStatus.current = game.status;
-    }
-  }, [game.status]);
+    savePyramidStats(stats);
+  }, [stats]);
+
+  useEffect(() => {
+    if (!hasGame || game.status === 'playing' || resultRecorded.current) return;
+    resultRecorded.current = true;
+    setStats((current) =>
+      recordPyramidResult(current, game.status === 'won' ? 'win' : 'loss', game.moves),
+    );
+  }, [game.moves, game.status, hasGame]);
 
   useEffect(() => {
     const row = wasteRowRef.current;
@@ -100,6 +115,7 @@ export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
   };
 
   const handleUndo = () => {
+    if (game.status !== 'playing') return;
     const previous = history.at(-1);
     if (!previous) return;
     setGame(previous);
@@ -107,8 +123,12 @@ export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
   };
 
   const handleNewGame = () => {
+    resultRecorded.current = false;
+    setStats((current) => recordPyramidStart(current));
     setGame(createPyramidGame());
     setHistory([]);
+    setHasGame(true);
+    setView('game');
     playPyramidStartSounds();
   };
 
@@ -116,21 +136,34 @@ export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
 
   return (
     <main className="pyramid-screen" hidden={!active}>
-      <header className="pyramid-header">
-        <button type="button" className="pyramid-back" onClick={onBack}>
-          <span aria-hidden="true">←</span> 所有游戏
-        </button>
-        <div className="pyramid-title">
-          <span>经典单人纸牌</span>
-          <h1>七层塔</h1>
-        </div>
-        <div className="pyramid-progress" aria-label="剩余纸牌">
-          <b>{remaining}</b>
-          <span>张剩余</span>
-        </div>
-      </header>
+      {view === 'home' ? (
+        <PyramidHomeScreen
+          hasGame={hasGame}
+          gameStatus={hasGame ? game.status : null}
+          moves={game.moves}
+          remaining={remaining}
+          stats={stats}
+          onContinue={() => setView('game')}
+          onStart={handleNewGame}
+          onBack={onBack}
+        />
+      ) : (
+        <>
+          <header className="pyramid-header">
+            <button type="button" className="pyramid-back" onClick={() => setView('home')}>
+              <span aria-hidden="true">←</span> 七层塔主页
+            </button>
+            <div className="pyramid-title">
+              <span>经典单人纸牌</span>
+              <h1>七层塔</h1>
+            </div>
+            <div className="pyramid-progress" aria-label="剩余纸牌">
+              <b>{remaining}</b>
+              <span>张剩余</span>
+            </div>
+          </header>
 
-      <div className="pyramid-game-content">
+          <div className="pyramid-game-content">
         <section className="pyramid-board" aria-label="七层牌塔">
           {game.pyramid.map((row, rowIndex) => (
             <div
@@ -257,27 +290,33 @@ export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
           重新洗牌
         </button>
       </div>
+        </>
+      )}
 
-      {game.status !== 'playing' ? (
+      {view === 'game' && game.status === 'won' ? (
+        <WinCelebration
+          game="pyramid"
+          steps={game.moves}
+          canUndo={false}
+          onPlayAgain={handleNewGame}
+          onUndo={handleUndo}
+          onHome={() => setView('home')}
+        />
+      ) : null}
+
+      {view === 'game' && game.status === 'lost' ? (
         <div className="pyramid-result" role="dialog" aria-modal="true">
           <section className="pyramid-result__card">
-            <p>{game.status === 'won' ? '塔已清空' : '本局结束'}</p>
-            <h2>{game.status === 'won' ? '恭喜通关！' : '没有可用的组合了'}</h2>
+            <p>本局结束</p>
+            <h2>没有可用的组合了</h2>
             <span>
-              {game.status === 'won'
-                ? `用了 ${game.moves} 步，成功移除全部 52 张牌。`
-                : `还剩 ${remaining} 张牌。再洗一局，换个思路继续挑战。`}
+              还剩 {remaining} 张牌。再洗一局，换个思路继续挑战。
             </span>
-            {history.length > 0 ? (
-              <button type="button" className="text-btn" onClick={handleUndo}>
-                撤销最后一步
-              </button>
-            ) : null}
             <button type="button" className="btn btn--primary btn--wide" onClick={handleNewGame}>
               再来一局
             </button>
-            <button type="button" className="text-btn" onClick={onBack}>
-              返回游戏列表
+            <button type="button" className="text-btn" onClick={() => setView('home')}>
+              返回七层塔主页
             </button>
           </section>
         </div>

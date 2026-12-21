@@ -11,7 +11,7 @@ import { PyramidGameScreen } from './components/PyramidGameScreen';
 import { GameLibraryScreen } from './screens/GameLibraryScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
 import { findPlayablePair, evaluateStatus } from './game/rules';
-import { playCardFeedback, playPyramidStartSounds } from './game/feedback';
+import { playCardFeedback } from './game/feedback';
 import {
   clickCard,
   elapsedNow,
@@ -65,7 +65,6 @@ export default function App() {
   const busyTimer = useRef<number | undefined>(undefined);
   const busyRef = useRef(false);
   const bootToastShown = useRef(false);
-  const pyramidStarted = useRef(false);
 
   const sessionRef = useRef(session);
   sessionRef.current = session;
@@ -212,10 +211,6 @@ export default function App() {
   }, []);
 
   const handleSelectPyramid = useCallback(() => {
-    if (!pyramidStarted.current) {
-      playPyramidStartSounds();
-      pyramidStarted.current = true;
-    }
     setScreen('pyramid');
   }, []);
 
@@ -448,6 +443,7 @@ export default function App() {
 
       {winOpen && session && screen === 'game' && status === 'won' ? (
         <WinCelebration
+          game="wangba"
           mode={session.mode}
           timeMs={elapsedNow(session, nowTick)}
           steps={getSteps(session)}

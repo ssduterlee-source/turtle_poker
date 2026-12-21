@@ -4,15 +4,15 @@ import { playWinCelebrationSound } from '../game/feedback';
 import { formatDuration, modeLabel } from '../game/format';
 import type { Mode } from '../game/types';
 
-interface WinCelebrationProps {
-  mode: Mode;
-  timeMs: number;
-  steps: number;
+type WinCelebrationProps = {
   canUndo: boolean;
   onPlayAgain: () => void;
   onUndo: () => void;
   onHome: () => void;
-}
+} & (
+  | { game: 'wangba'; mode: Mode; timeMs: number; steps: number }
+  | { game: 'pyramid'; steps: number }
+);
 
 interface ConfettiPiece {
   x: number;
@@ -66,16 +66,9 @@ function drawHeart(
   context.restore();
 }
 
-export function WinCelebration({
-  mode,
-  timeMs,
-  steps,
-  canUndo,
-  onPlayAgain,
-  onUndo,
-  onHome,
-}: WinCelebrationProps) {
+export function WinCelebration(props: WinCelebrationProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const isPyramid = props.game === 'pyramid';
 
   useEffect(() => {
     playWinCelebrationSound();
@@ -230,33 +223,37 @@ export function WinCelebration({
       <canvas ref={canvasRef} className="win-canvas" aria-hidden="true" />
       <div className="win-halo" aria-hidden="true" />
       <section className="win-card">
-        <p className="win-kicker">STACK CLEARED</p>
-        <h2 id="win-title">{WIN_TITLE}</h2>
-        <p className="win-sub">{WIN_SUBTITLE}</p>
+        <p className="win-kicker">{isPyramid ? 'PYRAMID CLEARED' : 'STACK CLEARED'}</p>
+        <h2 id="win-title">{isPyramid ? '七层塔通关！' : WIN_TITLE}</h2>
+        <p className="win-sub">{isPyramid ? '整座牌塔都被你成功拆解了。' : WIN_SUBTITLE}</p>
         <div className="win-stats">
           <div>
-            <span>模式</span>
-            <b>{modeLabel(mode)}</b>
-          </div>
-          <div>
-            <span>用时</span>
-            <b>{formatDuration(timeMs)}</b>
-          </div>
-          <div>
             <span>步数</span>
-            <b>{steps} 步</b>
+            <b>{props.steps} 步</b>
           </div>
+          {props.game === 'wangba' ? (
+            <>
+              <div>
+                <span>模式</span>
+                <b>{modeLabel(props.mode)}</b>
+              </div>
+              <div>
+                <span>用时</span>
+                <b>{formatDuration(props.timeMs)}</b>
+              </div>
+            </>
+          ) : null}
         </div>
-        <button type="button" className="btn btn--primary btn--wide" onClick={onPlayAgain}>
+        <button type="button" className="btn btn--primary btn--wide" onClick={props.onPlayAgain}>
           再来一局
         </button>
         <div className="win-actions">
-          {canUndo ? (
-            <button type="button" className="text-btn" onClick={onUndo}>
+          {props.canUndo ? (
+            <button type="button" className="text-btn" onClick={props.onUndo}>
               撤销最后一步
             </button>
           ) : null}
-          <button type="button" className="text-btn" onClick={onHome}>
+          <button type="button" className="text-btn" onClick={props.onHome}>
             返回首页
           </button>
         </div>
