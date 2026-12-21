@@ -68,8 +68,21 @@ export function isPyramidCardExposed(game: PyramidGame, cardId: string): boolean
   return false;
 }
 
+export function isWasteCardEndpoint(game: PyramidGame, cardId: string): boolean {
+  const index = game.waste.indexOf(cardId);
+  return index !== -1 && (index === 0 || index === game.waste.length - 1);
+}
+
+export function isWasteCardSelectable(game: PyramidGame, cardId: string): boolean {
+  const index = game.waste.indexOf(cardId);
+  if (index === -1) return false;
+  const card = cardById(game, cardId);
+  if (card?.rank === 13) return isWasteCardEndpoint(game, cardId);
+  return true;
+}
+
 function isSelectable(game: PyramidGame, cardId: string): boolean {
-  return isPyramidCardExposed(game, cardId) || game.waste.at(-1) === cardId;
+  return isPyramidCardExposed(game, cardId) || isWasteCardSelectable(game, cardId);
 }
 
 function cardById(game: PyramidGame, cardId: string): PyramidCard | undefined {
@@ -77,16 +90,37 @@ function cardById(game: PyramidGame, cardId: string): PyramidCard | undefined {
 }
 
 function hasAvailableMove(game: PyramidGame): boolean {
-  const availableIds = game.pyramid.flat().filter((id) => isPyramidCardExposed(game, id));
-  const wasteTop = game.waste.at(-1);
-  if (wasteTop) availableIds.push(wasteTop);
-
-  const ranks = availableIds
+  const exposedIds = game.pyramid.flat().filter((id) => isPyramidCardExposed(game, id));
+  const tableRanks = exposedIds
     .map((id) => cardById(game, id)?.rank)
     .filter((rank): rank is number => rank !== undefined);
-  if (ranks.includes(13)) return true;
+  if (tableRanks.includes(13)) return true;
+  if (tableRanks.some((rank, index) => tableRanks.slice(index + 1).some((other) => rank + other === 13))) {
+    return true;
+  }
 
-  return ranks.some((rank, index) => ranks.slice(index + 1).some((other) => rank + other === 13));
+  const wasteRanks = game.waste
+    .map((id) => cardById(game, id)?.rank)
+    .filter((rank): rank is number => rank !== undefined);
+  if (wasteRanks.some((rank, index) => index < wasteRanks.length - 1 && rank + wasteRanks[index + 1] === 13)) {
+    return true;
+  }
+  if (
+    wasteRanks.length > 1 &&
+    wasteRanks[0] + wasteRanks[wasteRanks.length - 1] === 13
+  ) {
+    return true;
+  }
+
+  const endpointIds = game.waste.length === 1
+    ? [game.waste[0]]
+    : [game.waste[0], game.waste.at(-1)].filter((id): id is string => id !== undefined);
+  const endpointRanks = endpointIds
+    .map((id) => cardById(game, id)?.rank)
+    .filter((rank): rank is number => rank !== undefined);
+  if (endpointRanks.includes(13)) return true;
+
+  return endpointRanks.some((rank) => tableRanks.some((other) => rank + other === 13));
 }
 
 function withUpdatedStatus(game: PyramidGame): PyramidGame {
@@ -119,13 +153,41 @@ export function selectPyramidCard(game: PyramidGame, cardId: string): PyramidGam
 
   const clicked = cardById(game, cardId);
   if (!clicked) return game;
-  if (clicked.rank === 13) return removeCards(game, [cardId]);
+  const clickedIsWaste = game.waste.includes(cardId);
+  if (clicked.rank === 13) {
+    if (clickedIsWaste && !isWasteCardEndpoint(game, cardId)) return game;
+    return removeCards(game, [cardId]);
+  }
 
   if (!game.selectedId) return { ...game, selectedId: cardId };
   if (game.selectedId === cardId) return { ...game, selectedId: null };
 
   const selected = cardById(game, game.selectedId);
-  if (selected && selected.rank + clicked.rank === 13) {
+  const selectedIsWaste = game.waste.includes(game.selectedId);
+  const wastePairAccessible =
+    selectedIsWaste &&
+    clickedIsWaste &&
+    (Math.abs(game.waste.indexOf(game.selectedId) - game.waste.indexOf(cardId)) === 1 ||
+      (isWasteCardEndpoint(game, game.selectedId) && isWasteCardEndpoint(game, cardId)));
+  const wasteAndTablePair =
+    (selectedIsWaste &&
+      !clickedIsWaste &&
+      isWasteCardEndpoint(game, game.selectedId) &&
+      isPyramidCardExposed(game, cardId)) ||
+    (clickedIsWaste &&
+      !selectedIsWaste &&
+      isWasteCardEndpoint(game, cardId) &&
+      isPyramidCardExposed(game, game.selectedId));
+  const tablePair =
+    !selectedIsWaste &&
+    !clickedIsWaste &&
+    isPyramidCardExposed(game, game.selectedId) &&
+    isPyramidCardExposed(game, cardId);
+  if (
+    selected &&
+    selected.rank + clicked.rank === 13 &&
+    (wastePairAccessible || wasteAndTablePair || tablePair)
+  ) {
     return removeCards(game, [game.selectedId, cardId]);
   }
 

@@ -3,6 +3,7 @@ import {
   createPyramidGame,
   drawPyramidStock,
   isPyramidCardExposed,
+  isWasteCardSelectable,
   recyclePyramidStock,
   selectPyramidCard,
 } from './pyramid';
@@ -54,7 +55,7 @@ describe('七层塔', () => {
     expect(afterPair.moves).toBe(2);
   });
 
-  it('draws only from the stock top and only allows the waste top', () => {
+  it('draws from the stock top and keeps the waste row in draw order', () => {
     const game = createPyramidGame(() => 0.5);
     const first = game.stock.at(-1)!;
     const second = game.stock.at(-2)!;
@@ -69,8 +70,54 @@ describe('七层塔', () => {
 
     expect(afterFirst.waste).toEqual([first]);
     expect(afterSecond.waste).toEqual([first, second]);
-    expect(selectPyramidCard(afterSecond, first)).toBe(afterSecond);
-    expect(selectPyramidCard(afterSecond, second).selectedId).toBe(second);
+    expect(isWasteCardSelectable(afterSecond, first)).toBe(true);
+    expect(isWasteCardSelectable(afterSecond, second)).toBe(true);
+  });
+
+  it('allows adjacent or end-to-end waste pairs, but not middle cards or a middle King', () => {
+    const game = createPyramidGame(() => 0.5);
+    const [first, middleKing, innerFirst, innerLast, last] = game.cards
+      .slice(0, 5)
+      .map((card) => card.id);
+    const cards = game.cards.map((card) =>
+      card.id === first
+        ? { ...card, rank: 3 }
+        : card.id === middleKing
+          ? { ...card, rank: 13 }
+          : card.id === innerFirst
+            ? { ...card, rank: 3 }
+            : card.id === innerLast
+              ? { ...card, rank: 10 }
+              : card.id === last
+            ? { ...card, rank: 10 }
+            : card,
+    );
+    const kingRow = {
+      ...game,
+      cards,
+      pyramid: [],
+      stock: [],
+      waste: [first, middleKing, last],
+    };
+
+    expect(isWasteCardSelectable(kingRow, middleKing)).toBe(false);
+    expect(selectPyramidCard(kingRow, middleKing)).toBe(kingRow);
+
+    const rowGame = { ...kingRow, waste: [first, innerFirst, innerLast, last] };
+    const selectedInner = selectPyramidCard(rowGame, innerFirst);
+    const tryNonAdjacent = selectPyramidCard(selectedInner, last);
+    expect(tryNonAdjacent.removed).toHaveLength(0);
+    expect(tryNonAdjacent.selectedId).toBe(last);
+
+    const adjacentGame = { ...rowGame, waste: [innerFirst, innerLast] };
+    const selectedAdjacent = selectPyramidCard(adjacentGame, innerFirst);
+    const removedAdjacent = selectPyramidCard(selectedAdjacent, innerLast);
+    expect(removedAdjacent.removed).toEqual([innerFirst, innerLast]);
+
+    const endsGame = { ...rowGame, waste: [first, innerFirst, innerLast, last] };
+    const selectedEnd = selectPyramidCard(endsGame, first);
+    const removedEnds = selectPyramidCard(selectedEnd, last);
+    expect(removedEnds.removed).toEqual([first, last]);
   });
 
   it('allows one stock recycle and restores the original draw order', () => {

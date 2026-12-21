@@ -3,6 +3,8 @@ import {
   createPyramidGame,
   drawPyramidStock,
   isPyramidCardExposed,
+  isWasteCardEndpoint,
+  isWasteCardSelectable,
   recyclePyramidStock,
   selectPyramidCard,
   type PyramidCard,
@@ -83,8 +85,6 @@ export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
     playPyramidStartSounds();
   };
 
-  const wasteTop = game.waste.at(-1);
-  const wasteCard = getCard(game, wasteTop);
   const remaining = game.cards.length - game.removed.length;
 
   return (
@@ -109,7 +109,7 @@ export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
             <div
               className="pyramid-board__row"
               key={rowIndex}
-              style={{ zIndex: game.pyramid.length - rowIndex }}
+              style={{ zIndex: rowIndex + 1 }}
             >
               {row.map((cardId) => {
                 const card = getCard(game, cardId)!;
@@ -129,10 +129,18 @@ export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
                       .filter(Boolean)
                       .join(' ')}
                     disabled={!exposed || removed || game.status !== 'playing'}
-                    aria-label={`${RANK_LABELS[card.rank]}${card.suit}${exposed ? '，可操作' : '，被覆盖'}`}
+                    aria-label={
+                      exposed
+                        ? `${RANK_LABELS[card.rank]}${card.suit}，可操作`
+                        : '背面牌，被覆盖'
+                    }
                     onClick={() => handleCardSelect(cardId)}
                   >
-                    {!removed ? <CardFace card={card} /> : null}
+                    {!removed
+                      ? exposed
+                        ? <CardFace card={card} />
+                        : <span className="pyramid-card__back" aria-hidden="true">✦</span>
+                      : null}
                   </button>
                 );
               })}
@@ -154,21 +162,40 @@ export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
             </button>
           </div>
 
-          <div className="pyramid-stock">
-            <span className="pyramid-stock__label">当前牌 · {game.waste.length}</span>
-            {wasteCard ? (
-              <button
-                type="button"
-                className="pyramid-stock-card pyramid-stock-card--face"
-                disabled={game.status !== 'playing'}
-                aria-label={`选择弃牌堆顶牌 ${RANK_LABELS[wasteCard.rank]}${wasteCard.suit}`}
-                onClick={() => handleCardSelect(wasteCard.id)}
-              >
-                <CardFace card={wasteCard} />
-              </button>
-            ) : (
-              <div className="pyramid-stock-card pyramid-stock-card--empty">—</div>
-            )}
+          <div className="pyramid-waste">
+            <span className="pyramid-stock__label">翻牌列 · {game.waste.length}</span>
+            <div className="pyramid-waste__row" aria-label="按翻牌顺序排列的候选牌">
+              {game.waste.length > 0 ? (
+                game.waste.map((cardId, index) => {
+                  const card = getCard(game, cardId)!;
+                  const endpoint = isWasteCardEndpoint(game, cardId);
+                  const selectable = isWasteCardSelectable(game, cardId);
+                  const selected = game.selectedId === cardId;
+                  return (
+                    <button
+                      type="button"
+                      key={cardId}
+                      className={[
+                        'pyramid-waste-card',
+                        endpoint ? 'pyramid-waste-card--endpoint' : '',
+                        selected ? 'pyramid-waste-card--selected' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      disabled={!selectable || game.status !== 'playing'}
+                      aria-label={`${RANK_LABELS[card.rank]}${card.suit}，翻牌列第${index + 1}张${
+                        selectable ? '' : '，仅能从两端移除'
+                      }`}
+                      onClick={() => handleCardSelect(cardId)}
+                    >
+                      <CardFace card={card} />
+                    </button>
+                  );
+                })
+              ) : (
+                <span className="pyramid-waste__empty">翻牌后依次排列在这里</span>
+              )}
+            </div>
           </div>
 
           <div className="pyramid-stock__actions">
@@ -193,7 +220,7 @@ export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
         </section>
 
         <p className="pyramid-hint">
-          配成 13 点消除（A=1、J=11、Q=12），K 可单独移除。只能使用未被覆盖的牌和弃牌堆顶牌。
+          配成 13 点消除（A=1、J=11、Q=12），K 可从牌塔明牌或翻牌列两端单独移除。翻牌列相邻或两端牌可配对，两端牌也可与牌塔配对。
         </p>
         <button type="button" className="pyramid-new-game" onClick={handleNewGame}>
           重新洗牌
