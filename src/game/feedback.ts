@@ -1,4 +1,6 @@
 let audioContext: AudioContext | null = null;
+let masterGain: GainNode | null = null;
+const MASTER_VOLUME = 1.4;
 
 function getAudioContext(): AudioContext | null {
   const AudioContextConstructor =
@@ -7,6 +9,15 @@ function getAudioContext(): AudioContext | null {
   if (!AudioContextConstructor) return null;
   audioContext ??= new AudioContextConstructor();
   return audioContext;
+}
+
+function getMasterGain(context: AudioContext): GainNode {
+  if (!masterGain) {
+    masterGain = context.createGain();
+    masterGain.gain.value = MASTER_VOLUME;
+    masterGain.connect(context.destination);
+  }
+  return masterGain;
 }
 
 function withResumedAudio(play: (context: AudioContext) => void) {
@@ -46,7 +57,7 @@ function playNoise(
   gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
   source.connect(filter);
   filter.connect(gain);
-  gain.connect(context.destination);
+  gain.connect(getMasterGain(context));
   source.start(start);
   source.stop(start + duration);
 }
@@ -70,7 +81,7 @@ function playTone(
   gain.gain.setValueAtTime(volume, start);
   gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
   oscillator.connect(gain);
-  gain.connect(context.destination);
+  gain.connect(getMasterGain(context));
   oscillator.start(start);
   oscillator.stop(start + duration + 0.01);
 }
@@ -89,7 +100,7 @@ export function playCardFeedback() {
     gain.gain.setValueAtTime(0.055, start);
     gain.gain.exponentialRampToValueAtTime(0.001, start + 0.075);
     oscillator.connect(gain);
-    gain.connect(context.destination);
+    gain.connect(getMasterGain(context));
     oscillator.start(start);
     oscillator.stop(start + 0.08);
   });
@@ -133,7 +144,7 @@ export function playPyramidStartSounds() {
       gain.gain.linearRampToValueAtTime(0.035, noteStart + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.001, noteStart + 0.055);
       oscillator.connect(gain);
-      gain.connect(context.destination);
+      gain.connect(getMasterGain(context));
       oscillator.start(noteStart);
       oscillator.stop(noteStart + 0.06);
     }
@@ -153,7 +164,7 @@ export function playPyramidFlipSound() {
     gain.gain.setValueAtTime(0.045, start);
     gain.gain.exponentialRampToValueAtTime(0.001, start + 0.1);
     oscillator.connect(gain);
-    gain.connect(context.destination);
+    gain.connect(getMasterGain(context));
     oscillator.start(start);
     oscillator.stop(start + 0.11);
   });
@@ -180,7 +191,7 @@ export function playWinCelebrationSound() {
       gain.gain.setValueAtTime(volume, noteStart + duration * 0.65);
       gain.gain.exponentialRampToValueAtTime(0.001, noteStart + duration);
       oscillator.connect(gain);
-      gain.connect(context.destination);
+      gain.connect(getMasterGain(context));
       oscillator.start(noteStart);
       oscillator.stop(noteStart + duration + 0.01);
     };
@@ -225,7 +236,7 @@ export function playFailureSound() {
       gain.gain.linearRampToValueAtTime(0.045, noteStart + 0.035);
       gain.gain.exponentialRampToValueAtTime(0.001, noteStart + duration);
       oscillator.connect(gain);
-      gain.connect(context.destination);
+      gain.connect(getMasterGain(context));
       oscillator.start(noteStart);
       oscillator.stop(noteStart + duration + 0.01);
     });
