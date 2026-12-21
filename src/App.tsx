@@ -7,6 +7,7 @@ import { RulesDialog } from './components/RulesDialog';
 import { StuckDialog } from './components/StuckDialog';
 import { Toast } from './components/Toast';
 import { WinCelebration } from './components/WinCelebration';
+import { GameLibraryScreen } from './screens/GameLibraryScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
 import { findPlayablePair, evaluateStatus } from './game/rules';
 import { playCardFeedback } from './game/feedback';
@@ -31,7 +32,7 @@ import {
 } from './game/storage';
 import type { Mode, Session, Status } from './game/types';
 
-type Screen = 'welcome' | 'game';
+type Screen = 'library' | 'welcome' | 'game';
 
 interface ToastState {
   id: number;
@@ -45,7 +46,7 @@ export default function App() {
   }));
   const [session, setSession] = useState<Session | null>(boot.session.value);
   const [stats, setStats] = useState<Stats>(() => boot.stats.value ?? createEmptyStats());
-  const [screen, setScreen] = useState<Screen>('welcome');
+  const [screen, setScreen] = useState<Screen>('library');
   const [modeOpen, setModeOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [peekOpen, setPeekOpen] = useState(false);
@@ -199,6 +200,15 @@ export default function App() {
     setNowTick(Date.now());
   }, [commitSession, resetTransient, showToast]);
 
+  const handleSelectGame = useCallback(() => {
+    setScreen('welcome');
+  }, []);
+
+  const handleBackToLibrary = useCallback(() => {
+    setModeOpen(false);
+    setScreen('library');
+  }, []);
+
   const handleStartNew = useCallback(() => {
     setStuckOpen(false);
     setWinOpen(false);
@@ -338,12 +348,15 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      {screen === 'welcome' || !session ? (
+      {screen === 'library' ? (
+        <GameLibraryScreen hasSavedGame={Boolean(session)} onSelectGame={handleSelectGame} />
+      ) : screen === 'welcome' || !session ? (
         <WelcomeScreen
           session={session}
           stats={stats}
           onContinue={handleContinue}
           onStart={handleStartNew}
+          onBackToLibrary={handleBackToLibrary}
           onRules={() => setRulesOpen(true)}
           onResetStats={() => setResetStatsOpen(true)}
         />

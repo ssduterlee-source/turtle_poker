@@ -11,6 +11,7 @@ interface WelcomeScreenProps {
   stats: Stats;
   onContinue: () => void;
   onStart: () => void;
+  onBackToLibrary: () => void;
   onRules: () => void;
   onResetStats: () => void;
 }
@@ -20,6 +21,7 @@ export function WelcomeScreen({
   stats,
   onContinue,
   onStart,
+  onBackToLibrary,
   onRules,
   onResetStats,
 }: WelcomeScreenProps) {
@@ -29,6 +31,9 @@ export function WelcomeScreen({
     <main className="welcome">
       <div className="welcome__glow" aria-hidden="true" />
       <div className="welcome__content">
+        <button type="button" className="welcome__back" onClick={onBackToLibrary}>
+          <span aria-hidden="true">←</span> 所有游戏
+        </button>
         <div className="hero-cards" aria-hidden="true">
           <div className="hero-card hero-card--back" />
           <div className="hero-card hero-card--front">
