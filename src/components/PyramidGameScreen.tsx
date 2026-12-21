@@ -45,6 +45,8 @@ export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
   const [game, setGame] = useState(() => createPyramidGame());
   const [history, setHistory] = useState<PyramidGame[]>([]);
   const previousStatus = useRef(game.status);
+  const wasteRowRef = useRef<HTMLDivElement>(null);
+  const previousWasteLength = useRef(game.waste.length);
 
   useEffect(() => {
     if (game.status !== previousStatus.current) {
@@ -53,6 +55,14 @@ export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
       previousStatus.current = game.status;
     }
   }, [game.status]);
+
+  useEffect(() => {
+    const row = wasteRowRef.current;
+    if (row && game.waste.length > 5 && game.waste.length > previousWasteLength.current) {
+      row.scrollTo({ left: row.scrollWidth, behavior: 'smooth' });
+    }
+    previousWasteLength.current = game.waste.length;
+  }, [game.waste.length]);
 
   const performMove = (update: (current: PyramidGame) => PyramidGame) => {
     const next = update(game);
@@ -179,7 +189,11 @@ export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
 
           <div className="pyramid-waste">
             <span className="pyramid-stock__label">翻牌列 · {game.waste.length}</span>
-            <div className="pyramid-waste__row" aria-label="按翻牌顺序排列的候选牌">
+            <div
+              className="pyramid-waste__row"
+              aria-label="按翻牌顺序排列的候选牌"
+              ref={wasteRowRef}
+            >
               {game.waste.length > 0 ? (
                 game.waste.map((cardId, index) => {
                   const card = getCard(game, cardId)!;
