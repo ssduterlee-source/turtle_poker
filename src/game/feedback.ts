@@ -51,6 +51,30 @@ function playNoise(
   source.stop(start + duration);
 }
 
+function playTone(
+  context: AudioContext,
+  frequency: number,
+  start: number,
+  duration: number,
+  volume: number,
+  type: OscillatorType = 'sine',
+  endingFrequency = frequency,
+) {
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, start);
+  if (endingFrequency !== frequency) {
+    oscillator.frequency.exponentialRampToValueAtTime(endingFrequency, start + duration);
+  }
+  gain.gain.setValueAtTime(volume, start);
+  gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+  oscillator.connect(gain);
+  gain.connect(context.destination);
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.01);
+}
+
 export function playCardFeedback() {
   if (typeof navigator.vibrate === 'function') navigator.vibrate(12);
 
@@ -68,6 +92,29 @@ export function playCardFeedback() {
     gain.connect(context.destination);
     oscillator.start(start);
     oscillator.stop(start + 0.08);
+  });
+}
+
+export function playPyramidPairSound() {
+  withResumedAudio((context) => {
+    const start = context.currentTime;
+    playNoise(context, start, 0.09, 0.045, 2300);
+    playTone(context, 659.25, start, 0.2, 0.04, 'sine');
+    playTone(context, 987.77, start + 0.055, 0.28, 0.045, 'sine');
+  });
+}
+
+export function playPyramidKingSound() {
+  withResumedAudio((context) => {
+    playTone(context, 880, context.currentTime, 0.18, 0.04, 'triangle', 660);
+  });
+}
+
+export function playPyramidMismatchSound() {
+  withResumedAudio((context) => {
+    const start = context.currentTime;
+    playTone(context, 311.13, start, 0.13, 0.035, 'triangle', 261.63);
+    playTone(context, 207.65, start + 0.065, 0.14, 0.03, 'triangle', 196);
   });
 }
 

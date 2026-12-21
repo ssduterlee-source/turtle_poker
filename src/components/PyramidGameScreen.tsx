@@ -13,6 +13,9 @@ import {
 import {
   playFailureSound,
   playPyramidFlipSound,
+  playPyramidKingSound,
+  playPyramidMismatchSound,
+  playPyramidPairSound,
   playPyramidStartSounds,
   playWinCelebrationSound,
 } from '../game/feedback';
@@ -59,7 +62,19 @@ export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
   };
 
   const handleCardSelect = (cardId: string) => {
-    performMove((current) => selectPyramidCard(current, cardId));
+    const next = selectPyramidCard(game, cardId);
+    if (next === game) return;
+
+    const removedCount = next.removed.length - game.removed.length;
+    if (removedCount === 2) {
+      playPyramidPairSound();
+    } else if (removedCount === 1) {
+      playPyramidKingSound();
+    } else if (game.selectedId && game.selectedId !== cardId) {
+      playPyramidMismatchSound();
+    }
+
+    performMove(() => next);
   };
 
   const handleDraw = () => {
