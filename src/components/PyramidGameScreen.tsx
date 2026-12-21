@@ -51,7 +51,6 @@ export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
   useEffect(() => {
     if (game.status !== previousStatus.current) {
       if (game.status === 'won') playWinCelebrationSound();
-      if (game.status === 'lost') playFailureSound();
       previousStatus.current = game.status;
     }
   }, [game.status]);
@@ -68,6 +67,7 @@ export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
     const next = update(game);
     if (next === game) return;
     if (next.moves > game.moves) setHistory((previous) => [...previous, game]);
+    if (game.status !== 'lost' && next.status === 'lost') playFailureSound();
     setGame(next);
   };
 
@@ -76,12 +76,14 @@ export function PyramidGameScreen({ active, onBack }: PyramidGameScreenProps) {
     if (next === game) return;
 
     const removedCount = next.removed.length - game.removed.length;
-    if (removedCount === 2) {
-      playPyramidPairSound();
-    } else if (removedCount === 1) {
-      playPyramidKingSound();
-    } else if (game.selectedId && game.selectedId !== cardId) {
-      playPyramidMismatchSound();
+    if (next.status !== 'lost') {
+      if (removedCount === 2) {
+        playPyramidPairSound();
+      } else if (removedCount === 1) {
+        playPyramidKingSound();
+      } else if (game.selectedId && game.selectedId !== cardId) {
+        playPyramidMismatchSound();
+      }
     }
 
     performMove(() => next);
